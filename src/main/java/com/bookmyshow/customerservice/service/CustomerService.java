@@ -101,7 +101,7 @@ public class CustomerService {
 //	============== Find All Movies ===============
 	public MovieDto[] getAllMovies() {
 		
-		String url = "http://localhost:8080/admin/movie/allmovies";
+		String url = "https://theatreservice-fx8a.onrender.com/admin/movie/allmovies";
 		
 		ResponseEntity<MovieDto[]> response = restTemplate.getForEntity(url, MovieDto[].class);
 		MovieDto[] movies = response.getBody();
@@ -116,7 +116,7 @@ public class CustomerService {
 	
 	public TheatreDto[] getTheatres(String movie, String language) {
 
-	    String url = "http://localhost:8080/theatres/byMovie"+ "?movie=" + movie+ "&language=" + language;
+	    String url = "https://theatreservice-fx8a.onrender.com/theatres/byMovie"+ "?movie=" + movie+ "&language=" + language;
 
 	    ResponseEntity<TheatreDto[]> response = restTemplate.getForEntity(url, TheatreDto[].class);
 
@@ -145,7 +145,7 @@ public class CustomerService {
 	
     public List<SeatResponseDto> getSeats(long showId) {
 
-        String url = "http://localhost:8080/theatre/seats/show?showId=" + showId;
+        String url = "https://theatreservice-fx8a.onrender.com/theatre/seats/show?showId=" + showId;
 
         ResponseEntity<List<SeatResponseDto>> response =
         		
@@ -168,7 +168,7 @@ public class CustomerService {
     
     public SeatLockResponse lockSeats(SeatBookingRequestDto request) {
 
-        String url = "http://localhost:8080/theatre/seats/lock";
+        String url = "https://theatreservice-fx8a.onrender.com/theatre/seats/lock";
 
         HttpEntity<SeatBookingRequestDto> entity = new HttpEntity<>(request);
 
@@ -182,7 +182,7 @@ public class CustomerService {
     
     public TicketResponse makePayment(PaymentRequestDto request) {
 
-         String url = "http://localhost:8080/theatre/seats/payment/confirm";
+         String url = "https://theatreservice-fx8a.onrender.com/theatre/seats/payment/confirm";
          HttpEntity<PaymentRequestDto> entity = new HttpEntity<>(request);
          ResponseEntity<TicketResponse> response = restTemplate.exchange(url,HttpMethod.POST,entity,TicketResponse.class);
          TicketResponse ticketResponse = response.getBody();
@@ -250,14 +250,14 @@ public class CustomerService {
     
 	public Object upcomingMovie() {
 
-	    String url = "http://localhost:8080/theatre/upcomingMovies";
+	    String url = "https://theatreservice-fx8a.onrender.com/theatre/upcomingMovies";
 	    ResponseEntity<List<MovieDto>> response =restTemplate.exchange(url,HttpMethod.GET,null,new ParameterizedTypeReference<List<MovieDto>>() {});
 	    return response.getBody();
 	}
 
 	public String bookingStatus(long showId, String seatNumber) {
 
-	    String url = "http://localhost:8080/theatre/bookingStatus/"+ showId + "/" + seatNumber;
+	    String url = "https://theatreservice-fx8a.onrender.com/theatre/bookingStatus/"+ showId + "/" + seatNumber;
 
 	    return restTemplate.getForObject(url, String.class);
 	}
