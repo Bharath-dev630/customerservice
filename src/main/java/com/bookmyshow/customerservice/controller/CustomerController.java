@@ -92,7 +92,7 @@ public class CustomerController {
 	
     // Find booking/ticket using booking id
  	@GetMapping("/customer/ticketPurchase/find")
- 	public ResponseEntity<ResponseStructure<Ticket>> findTicket(@RequestParam long ticketId) {
+ 	public ResponseEntity<ResponseStructure<Ticket>> findTicket(@RequestParam int ticketId) {
  		
  		return customerservice.findTicket(ticketId);
  	}

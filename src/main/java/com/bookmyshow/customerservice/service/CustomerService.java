@@ -2,8 +2,8 @@ package com.bookmyshow.customerservice.service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -16,7 +16,6 @@ import org.springframework.web.client.RestTemplate;
 import com.bookmyshow.customerservice.dto.CustomerDto;
 import com.bookmyshow.customerservice.dto.MovieDto;
 import com.bookmyshow.customerservice.dto.PaymentRequestDto;
-import com.bookmyshow.customerservice.dto.PaymentResponse;
 import com.bookmyshow.customerservice.dto.ResponseStructure;
 import com.bookmyshow.customerservice.dto.SeatBookingRequestDto;
 import com.bookmyshow.customerservice.dto.SeatLockResponse;
@@ -28,6 +27,7 @@ import com.bookmyshow.customerservice.entity.Ticket;
 import com.bookmyshow.customerservice.exception.BookingsAreNotFoundException;
 import com.bookmyshow.customerservice.exception.CustomerAlreadyExistWithPhoneException;
 import com.bookmyshow.customerservice.exception.CustomerNotFoundWithIdException;
+import com.bookmyshow.customerservice.exception.TicketNotFoundException;
 import com.bookmyshow.customerservice.repository.CustomerRepository;
 import com.bookmyshow.customerservice.repository.TicketRepository;
 
@@ -69,22 +69,20 @@ public class CustomerService {
 
 //	============= Customer Find by id Operation ===============
 	
-	public ResponseEntity<ResponseStructure<Customer>> findCustomer(long id) {
-		Optional<Customer> optCustomer =  customerrepository.findById(id);
-		ResponseStructure<Customer> rs = new ResponseStructure<Customer>();
-		if(optCustomer.isPresent()) {
-			
-			rs.setStatuscode(HttpStatus.FOUND.value());
-			rs.setMessage("Customer Found");
-			rs.setData(null);
-			
-			return new ResponseEntity<ResponseStructure<Customer>>(rs,HttpStatus.FOUND);
+
+		public ResponseEntity<ResponseStructure<Customer>> findCustomer(long id) {
+		
+		    Customer customer = customerrepository.findById(id).orElseThrow(() -> new CustomerNotFoundWithIdException());
+		
+		    ResponseStructure<Customer> rs = new ResponseStructure<>();
+		
+		    rs.setStatuscode(HttpStatus.FOUND.value());
+		    rs.setMessage("Customer Found Successfully");
+		    rs.setData(customer);
+		
+		    return new ResponseEntity<>(rs, HttpStatus.FOUND);
 		}
-		rs.setStatuscode(HttpStatus.NOT_FOUND.value());
-		rs.setMessage("Customer Not Found");
-		rs.setData(null);
-		return new ResponseEntity<ResponseStructure<Customer>>(rs,HttpStatus.FOUND);
-	}
+
 
 // 	=========== Customer Delete Operation ===============
 	
@@ -93,11 +91,11 @@ public class CustomerService {
 		Customer customer = customerrepository.findById(id).orElseThrow(() -> new CustomerNotFoundWithIdException());
 		ResponseStructure<Customer> rs = new ResponseStructure<Customer>();
 		customerrepository.delete(customer);
-		rs.setStatuscode(HttpStatus.FOUND.value());
+		rs.setStatuscode(HttpStatus.OK.value());
 		rs.setMessage("Customer Deleted Successfully 👍");
 		rs.setData(null);
 		
-		return new ResponseEntity<ResponseStructure<Customer>>(rs,HttpStatus.FOUND);
+		return new ResponseEntity<>(rs, HttpStatus.OK);
 	}
 	
 //	============== Find All Movies ===============
@@ -116,14 +114,13 @@ public class CustomerService {
 
 //	============== Find Theatres matching with Movie Name and Language ===============
 	
-	public TheatreDto[] getTheatres(String movie,String language) {
-		
-		String url = "http://localhost:8080/customer/buytickets"+"?movie="+movie+"&language="+language;
-		ResponseEntity<TheatreDto[]> response = restTemplate.getForEntity(url, TheatreDto[].class);
-		TheatreDto[] theatres = response.getBody();
-		
-		return theatres;
-		
+	public TheatreDto[] getTheatres(String movie, String language) {
+
+	    String url = "http://localhost:8080/theatres/byMovie"+ "?movie=" + movie+ "&language=" + language;
+
+	    ResponseEntity<TheatreDto[]> response = restTemplate.getForEntity(url, TheatreDto[].class);
+
+	    return response.getBody();
 	}
 	
 //	=============== Get All Available Seats ====================
@@ -144,7 +141,7 @@ public class CustomerService {
 //	}
 	
 	
-	//Step 1:  Get seats from Theatre Service
+	// Step 1:  Get seats from Theatre Service
 	
     public List<SeatResponseDto> getSeats(long showId) {
 
@@ -157,7 +154,7 @@ public class CustomerService {
         return response.getBody();
     }
     
- // Step 2: Select and lock seats
+    // Step 2: Select and lock seats
     public SeatLockResponse selectSeats(SeatBookingRequestDto request) {
 
         if (request.getSeatNumbers() == null || request.getSeatNumbers().isEmpty()) {
@@ -189,7 +186,32 @@ public class CustomerService {
          HttpEntity<PaymentRequestDto> entity = new HttpEntity<>(request);
          ResponseEntity<TicketResponse> response = restTemplate.exchange(url,HttpMethod.POST,entity,TicketResponse.class);
          TicketResponse ticketResponse = response.getBody();
-         ticketrepository.save(ticketResponse);
+         
+         System.out.println("Screen Number from Theatre Service: "+ ticketResponse.getScreenNumber());
+         
+         Ticket ticket = new Ticket();
+         
+         ticket.setBookingId(UUID.randomUUID().toString());
+         ticket.setTicketId(ticketResponse.getTicketId());
+         ticket.setMovieName(ticketResponse.getMovieName());
+         ticket.setShowDate(ticketResponse.getShowDate());
+         ticket.setShowTime(ticketResponse.getShowTime());
+         ticket.setLanguage(ticketResponse.getLanguage());
+         ticket.setScreenNumber(ticketResponse.getScreenNumber());
+         ticket.setTheatreName(ticketResponse.getTheatreName());
+         ticket.setSeatNumbers(String.join(", ", ticketResponse.getSeatNumbers()));
+         ticket.setNumberOfSeats(ticketResponse.getNumberOfSeats());
+         ticket.setTicketPrice(ticketResponse.getTicketPrice());
+         ticket.setConvenienceFee(ticketResponse.getConvenienceFee());
+         ticket.setTotalAmount(ticketResponse.getTotalAmount());
+         ticket.setCustomerId(Integer.parseInt(ticketResponse.getCustomerId()));
+         ticket.setCustomerNumber(ticketResponse.getCustomerNumber());
+         ticket.setCustomerName(ticketResponse.getCustomerName());
+         ticket.setShowId(ticketResponse.getShowId());
+         ticket.setBookingDate(ticketResponse.getBookingDate());
+         System.out.println("Screen Number before saving: "
+        	        + ticket.getScreenNumber());
+         ticketrepository.save(ticket);
          return ticketResponse;
     }
 
@@ -203,23 +225,29 @@ public class CustomerService {
         }
         ResponseStructure<List<Ticket>> rs = new ResponseStructure<>();
 
-        rs.setStatuscode(HttpStatus.FOUND.value());
+        rs.setStatuscode(HttpStatus.OK.value());
         rs.setMessage("Booking history fetched successfully");
         rs.setData(tickets);
 
         return new ResponseEntity<>(rs, HttpStatus.OK);
     }
 	
-	// Find booking/ticket using booking id
-	public ResponseEntity<ResponseStructure<Ticket>> findTicket(long ticketId) {
-		Ticket ticket = ticketrepository.findById(ticketId).orElseThrow();
-		ResponseStructure<Ticket> rs = new ResponseStructure<Ticket>();
-		rs.setStatuscode(HttpStatus.FOUND.value());
-		rs.setMessage("Ticket Found Successfully..");
-		rs.setData(ticket);
-		return new ResponseEntity<ResponseStructure<Ticket>>(rs,HttpStatus.FOUND);
-	}
+//  ----------------- Find booking/ticket using booking id --------------
+    
+    public ResponseEntity<ResponseStructure<Ticket>> findTicket(int ticketId) {
 
+        Ticket ticket = ticketrepository.findById(ticketId).orElseThrow(() -> new TicketNotFoundException());
+
+        ResponseStructure<Ticket> rs = new ResponseStructure<>();
+
+        rs.setStatuscode(HttpStatus.OK.value());
+        rs.setMessage("Ticket Found Successfully");
+        rs.setData(ticket);
+
+        return new ResponseEntity<>(rs, HttpStatus.OK);
+    }
+//	---------------- Find Upcoming Movie -------------------
+    
 	public Object upcomingMovie() {
 
 	    String url = "http://localhost:8080/theatre/upcomingMovies";
@@ -230,42 +258,10 @@ public class CustomerService {
 	public String bookingStatus(long showId, String seatNumber) {
 
 	    String url = "http://localhost:8080/theatre/bookingStatus/"+ showId + "/" + seatNumber;
+
 	    return restTemplate.getForObject(url, String.class);
 	}
-    
-	
-    
- 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 //=========== Send payment request to Payment Service ================

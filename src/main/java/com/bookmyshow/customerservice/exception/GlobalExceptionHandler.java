@@ -38,6 +38,17 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.NOT_FOUND);
 	}
 	
+	@ExceptionHandler(TicketNotFoundException.class)
+    public ResponseEntity<ResponseStructure<String>> handleTicketNotFoundException() {
+
+		ResponseStructure<String> rs = new ResponseStructure<String>();
+		rs.setStatuscode(HttpStatus.NOT_FOUND.value());
+		rs.setMessage("Ticket Not Found");
+		rs.setData("Ticket Not Exist");
+		
+		return new ResponseEntity<ResponseStructure<String>>(rs,HttpStatus.NOT_FOUND);
+    }
+	
 	@ExceptionHandler(HttpStatusCodeException.class)
     public ResponseEntity<ResponseStructure<String>> handleException(HttpStatusCodeException e) {
 
@@ -49,6 +60,8 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(structure,e.getStatusCode());
     }
+	
+	
 	
 // --------------- Handling User Validation Exception -----------------------
 	

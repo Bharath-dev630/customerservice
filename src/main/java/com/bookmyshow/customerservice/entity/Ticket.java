@@ -1,6 +1,11 @@
 package com.bookmyshow.customerservice.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.LocalDateTime;
@@ -13,55 +18,65 @@ public class Ticket {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private int id;
     
+    @NotNull(message = "Ticket ID is required")
+    @Positive(message = "Ticket ID must be positive")
     private Long ticketId;
-
+    
+    @NotBlank(message = "Booking ID is required")
     private String bookingId;
-
+    
+    @NotBlank(message = "Movie name is required")
     private String movieName;
-
+    
+    @NotNull(message = "Show date is required")
     private LocalDate showDate;
-
+    
+    @NotNull(message = "Show time is required")
     private LocalTime showTime;
-
+    
+    @NotBlank(message = "Language is required")
     private String language;
-
+    
+    @Positive(message = "Number of seats must be positive")
     private int numberOfSeats;
 
-    @Column(length = 500)
+    @NotBlank(message = "Seat numbers are required")
     private String seatNumbers;
-
+    
+    @NotBlank(message = "Theatre name is required")
     private String theatreName;
-
+    
+    @PositiveOrZero(message = "Ticket price cannot be negative")
     private double ticketPrice;
-
+    
+    @PositiveOrZero(message = "Convenience fee cannot be negative")
     private double convenienceFee;
-
+    
+    @PositiveOrZero(message = "Total amount cannot be negative")
     private double totalAmount;
-
+    
+    @Positive(message = "Screen number must be positive")
     private int screenNumber;
-
+    
+    @NotBlank(message = "Customer name is required")
     private String customerName;
-
+    
+    @Positive(message = "Customer ID must be positive")
     private int customerId;
     
+    @Positive(message = "Customer number must be positive")
     private long customerNumber;
-
-
+    
+    @Positive(message = "Show ID must be positive")
 	private int showId;
-
+    
+    @NotNull(message = "Booking date is required")
     private LocalDateTime bookingDate;
     
     public Ticket() {
     	
     }
     
-    public long getCustomerNumber() {
-    	return customerNumber;
-    }
-    
-    public void setCustomerNumber(long customerNumber) {
-    	this.customerNumber = customerNumber;
-    }
     
     // Getters and setters
     
@@ -85,6 +100,14 @@ public class Ticket {
 		return bookingId;
 	}
 
+	public long getCustomerNumber() {
+		return customerNumber;
+	}
+	
+	public void setCustomerNumber(long customerNumber) {
+		this.customerNumber = customerNumber;
+	}
+	
 	public void setBookingId(String bookingId) {
 		this.bookingId = bookingId;
 	}

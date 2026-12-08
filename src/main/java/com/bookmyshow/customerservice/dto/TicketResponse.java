@@ -3,6 +3,7 @@ package com.bookmyshow.customerservice.dto;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.time.LocalDateTime;
 
 public class TicketResponse {
@@ -12,13 +13,13 @@ public class TicketResponse {
     private LocalDate showDate;
     private LocalTime showTime;
     private String language;
-    private int numberOfSeats;
-    private String seatNumbers;
+    private int screenNumber;
     private String theatreName;
+    private List<String> seatNumbers;
+    private int numberOfSeats;
     private double ticketPrice;
     private double convenienceFee;
     private double totalAmount;
-    private int screenNumber;
     private long customerNumber;
     private String customerId;
     private int showId;
@@ -80,11 +81,11 @@ public class TicketResponse {
         this.numberOfSeats = numberOfSeats;
     }
 
-    public String getSeatNumbers() {
+    public List<String> getSeatNumbers() {
         return seatNumbers;
     }
 
-    public void setSeatNumbers(String seatNumbers) {
+    public void setSeatNumbers(List<String> seatNumbers) {
         this.seatNumbers = seatNumbers;
     }
 
@@ -132,7 +133,7 @@ public class TicketResponse {
         return customerNumber;
     }
 
-    public void setCustomerName(long customerNumber) {
+    public void setCustomerNumber(long customerNumber) {
         this.customerNumber = customerNumber;
     }
 
